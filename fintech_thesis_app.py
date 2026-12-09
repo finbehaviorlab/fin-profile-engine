@@ -1110,7 +1110,9 @@ elif st.session_state.step == "results":
     else:
         elapsed_time = 0.0
 
-    save_result(st.session_state.user_name, st.session_state.xp, elapsed_time, score, archetype)
+    if not st.session_state.get("result_saved", False):
+        save_result(st.session_state.user_name, st.session_state.xp, elapsed_time, score, archetype)
+        st.session_state.result_saved = True
     
     st.subheader(f"Dominant Archetype: **{archetype}**")
     st.info(f"**Behavioral Profile:** {desc}")
