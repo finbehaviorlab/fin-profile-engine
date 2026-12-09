@@ -5,12 +5,12 @@ import pandas as pd
 import time
 
 # ==========================================
-# 1. ΒΑΣΙΚΗ ΡΥΘΜΙΣΗ ΣΕΛΙΔΑΣ
+# 1. BASIC PAGE SETUP
 # ==========================================
 st.set_page_config(page_title="FinLit & Behavioral App", page_icon="💡", layout="centered")
 
 # ==========================================
-# 2. ΑΠΟΚΡΥΨΗ ΜΕΝΟΥ, HEADERS, GITHUB & ANCHORS
+# 2. HIDING MENU, HEADERS, GITHUB & ANCHORS
 # ==========================================
 hide_streamlit_style = """
     <style>
@@ -29,7 +29,7 @@ hide_streamlit_style = """
 st.markdown(hide_streamlit_style, unsafe_allow_html=True)
 
 # ==========================================
-# 3. ΡΥΘΜΙΣΗ ΒΑΣΗΣ ΔΕΔΟΜΕΝΩΝ (SQLITE)
+# 3. DATABASE SETUP (SQLITE)
 # ==========================================
 def init_db():
     conn = sqlite3.connect("quiz_data.db", timeout=15)
@@ -44,7 +44,7 @@ def init_db():
             dominant_archetype TEXT
         )
     """)
-    # Αυτόματος έλεγχος: αν ο πίνακας είναι παλιός, προσθέτει τη στήλη του χρόνου
+    # Automatic check: if the table is old, adds the time column
     c.execute("PRAGMA table_info(user_results)")
     columns = [col[1] for col in c.fetchall()]
     if "completion_time_minutes" not in columns:
@@ -147,7 +147,7 @@ if st.session_state.is_admin:
     st.stop()
 
 # ==========================================
-# 5. ΔΙΑΧΕΙΡΙΣΗ ΚΑΤΑΣΤΑΣΗΣ (SESSION STATE)
+# 5. SESSION STATE MANAGEMENT
 # ==========================================
 if "step" not in st.session_state:
     st.session_state.step = "welcome"
@@ -166,7 +166,7 @@ if "completed_steps" not in st.session_state:
     st.session_state.completed_steps = set()
 
 # ==========================================
-# 6. HEADER ΠΡΟΟΔΟΥ & XP
+# 6. PROGRESS & XP HEADER
 # ==========================================
 if st.session_state.step not in ["welcome", "results"]:
     col1, col2 = st.columns([3, 1])
@@ -178,10 +178,10 @@ if st.session_state.step not in ["welcome", "results"]:
     st.markdown("---")
 
 # ==========================================
-# 7. ΟΘΟΝΕΣ ΕΦΑΡΜΟΓΗΣ (MODULAR FLOW)
+# 7. APPLICATION SCREENS (MODULAR FLOW)
 # ==========================================
 
-# --- Οθόνη 1: Welcome / Onboarding ---
+# --- Screen 1: Welcome / Onboarding ---
 if st.session_state.step == "welcome":
     st.title("🎓 FinTech Behavioral Profiler & Literacy Evaluator")
     st.caption("Master's Thesis Research Prototype | University of Piraeus")
@@ -265,11 +265,15 @@ elif st.session_state.step == "m1_1_quiz":
     st.write("**Question:** What is the primary function of establishing an emergency fund (reserve)?")
     
     correct = "To provide a cash cushion covering 3–6 months of basic living costs during unexpected emergencies."
-    ans = st.radio("Select the correct answer:", [
-        "To gamble on high-risk trading games to double money quickly.",
-        correct,
-        "To purchase luxury fashion items immediately without waiting."
-    ], index=None, key="r_m1_1")
+    if "opts_m1_1" not in st.session_state:
+        opts = [
+            "To gamble on high-risk trading games to double money quickly.",
+            correct,
+            "To purchase luxury fashion items immediately without waiting."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m1_1 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m1_1, index=None, key="r_m1_1")
     
     if "m1_1_status" not in st.session_state:
         st.session_state.m1_1_status = None
@@ -334,11 +338,15 @@ elif st.session_state.step == "m1_2_quiz":
     st.write("**Question:** What is the fundamental difference when executing a transaction with a credit card compared to a debit card?")
     
     correct = "A credit card uses money borrowed from the bank that charges high interest if the monthly bill is not repaid in full."
-    ans = st.radio("Select the correct answer:", [
-        correct,
-        "A debit card borrows money from the bank, while a credit card spends your own money.",
-        "Both cards use borrowed money, but debit cards charge extra fees for each purchase."
-    ], index=None, key="r_m1_2")
+    if "opts_m1_2" not in st.session_state:
+        opts = [
+            correct,
+            "A debit card borrows money from the bank, while a credit card spends your own money.",
+            "Both cards use borrowed money, but debit cards charge extra fees for each purchase."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m1_2 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m1_2, index=None, key="r_m1_2")
     
     if "m1_2_status" not in st.session_state:
         st.session_state.m1_2_status = None
@@ -402,11 +410,15 @@ elif st.session_state.step == "m1_3_quiz":
     st.write("**Question:** What is a fundamental security rule when utilizing digital banking and payment cards?")
     
     correct = "Never share your private passwords, PINs, or one-time verification codes with anyone or through suspicious links."
-    ans = st.radio("Select the correct answer:", [
-        "Share your PIN with customer support whenever an email says your account is locked.",
-        correct,
-        "Write your secret password down on the back of your bank card for convenience."
-    ], index=None, key="r_m1_3")
+    if "opts_m1_3" not in st.session_state:
+        opts = [
+            "Share your PIN with customer support whenever an email says your account is locked.",
+            correct,
+            "Write your secret password down on the back of your bank card for convenience."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m1_3 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m1_3, index=None, key="r_m1_3")
     
     if "m1_3_status" not in st.session_state:
         st.session_state.m1_3_status = None
@@ -478,11 +490,15 @@ elif st.session_state.step == "m2_1_quiz":
     st.write("**Question:** In the context of personal finance, what does the interest rate represent to a borrower?")
     
     correct = "The extra fee you pay to the bank for using their borrowed money."
-    ans = st.radio("Select the correct answer:", [
-        "A cash bonus paid by the bank to the borrower as a gift.",
-        correct,
-        "A mandatory government tax used only for road repairs."
-    ], index=None, key="r_m2_1")
+    if "opts_m2_1" not in st.session_state:
+        opts = [
+            "A cash bonus paid by the bank to the borrower as a gift.",
+            correct,
+            "A mandatory government tax used only for road repairs."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m2_1 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m2_1, index=None, key="r_m2_1")
     
     if "m2_1_status" not in st.session_state:
         st.session_state.m2_1_status = None
@@ -548,12 +564,16 @@ elif st.session_state.step == "m2_2_quiz":
     st.header("Knowledge Checkpoint 2.2")
     st.write("**Question:** If annual inflation averages 4% while cash remains stored uninvested at 0% return, what occurs to your capital over time?")
     
-    correct = "Its purchasing power drops, meaning the exact same money buys fewer products in the future."
-    ans = st.radio("Select the correct answer:", [
-        correct,
-        "The cash in your wallet automatically grows by 4% to match rising store prices.",
-        "Purchasing power stays exactly identical because the number printed on the banknote does not change."
-    ], index=None, key="r_m2_2")
+   correct = "Its purchasing power drops, meaning the exact same money buys fewer products in the future."
+    if "opts_m2_2" not in st.session_state:
+        opts = [
+            correct,
+            "The cash in your wallet automatically grows by 4% to match rising store prices.",
+            "Purchasing power stays exactly identical because the number printed on the banknote does not change."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m2_2 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m2_2, index=None, key="r_m2_2")
     
     if "m2_2_status" not in st.session_state:
         st.session_state.m2_2_status = None
@@ -619,11 +639,15 @@ elif st.session_state.step == "m2_3_quiz":
     st.write("**Question:** Why is compound interest considered one of the most powerful mechanisms in personal wealth accumulation?")
     
     correct = "It creates rapid exponential growth by earning returns on both your starting money and previously earned interest."
-    ans = st.radio("Select the correct answer:", [
-        "It legally eliminates all types of income and government taxes forever.",
-        correct,
-        "It promises to instantly double any investment within 24 hours guaranteed."
-    ], index=None, key="r_m2_3")
+    if "opts_m2_3" not in st.session_state:
+        opts = [
+            "It legally eliminates all types of income and government taxes forever.",
+            correct,
+            "It promises to instantly double any investment within 24 hours guaranteed."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m2_3 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m2_3, index=None, key="r_m2_3")
     
     if "m2_3_status" not in st.session_state:
         st.session_state.m2_3_status = None
@@ -691,11 +715,15 @@ elif st.session_state.step == "m3_1_quiz":
     st.write("**Question:** What core legal and economic distinction separates a stock from a government bond?")
     
     correct = "Stocks give you actual partial ownership in a company, whereas bonds are loans that pay you fixed interest."
-    ans = st.radio("Select the correct answer:", [
-        "Stocks guarantee a legally fixed payout every year, while bonds give you voting power to run the company.",
-        correct,
-        "There is no distinction; stocks and bonds are just two different names for the exact same asset."
-    ], index=None, key="r_m3_1")
+    if "opts_m3_1" not in st.session_state:
+        opts = [
+            "Stocks guarantee a legally fixed payout every year, while bonds give you voting power to run the company.",
+            correct,
+            "There is no distinction; stocks and bonds are just two different names for the exact same asset."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m3_1 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m3_1, index=None, key="r_m3_1")
     
     if "m3_1_status" not in st.session_state:
         st.session_state.m3_1_status = None
@@ -759,11 +787,15 @@ elif st.session_state.step == "m3_2_quiz":
     st.write("**Question:** According to the foundational Risk-Return trade-off principle in financial economics:")
     
     correct = "Aiming for higher potential returns means you must accept bigger price swings and a greater chance of losing money."
-    ans = st.radio("Select the correct answer:", [
-        "Huge profits can easily be guaranteed forever without any danger of losing your starting money.",
-        correct,
-        "Super safe investments always grow faster and earn more money than stocks over long periods."
-    ], index=None, key="r_m3_2")
+    if "opts_m3_2" not in st.session_state:
+        opts = [
+            "Huge profits can easily be guaranteed forever without any danger of losing your starting money.",
+            correct,
+            "Super safe investments always grow faster and earn more money than stocks over long periods."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m3_2 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m3_2, index=None, key="r_m3_2")
     
     if "m3_2_status" not in st.session_state:
         st.session_state.m3_2_status = None
@@ -827,11 +859,15 @@ elif st.session_state.step == "m3_3_quiz":
     st.write("**Question:** What is the primary architectural purpose of diversifying a multi-asset portfolio?")
     
     correct = "To spread your money across different investments so that a failure in one asset will not wipe out your whole portfolio."
-    ans = st.radio("Select the correct answer:", [
-        "To guarantee that market prices will never drop even temporarily during global crises.",
-        correct,
-        "To borrow the maximum possible money for risky day-trading."
-    ], index=None, key="r_m3_3")
+    if "opts_m3_3" not in st.session_state:
+        opts = [
+            "To guarantee that market prices will never drop even temporarily during global crises.",
+            correct,
+            "To borrow the maximum possible money for risky day-trading."
+        ]
+        random.shuffle(opts)
+        st.session_state.opts_m3_3 = opts
+    ans = st.radio("Select the correct answer:", st.session_state.opts_m3_3, index=None, key="r_m3_3")
     
     if "m3_3_status" not in st.session_state:
         st.session_state.m3_3_status = None
@@ -1104,7 +1140,7 @@ elif st.session_state.step == "results":
         archetype = "The Independent"
         desc = "Analytical, methodical decision-making with low susceptibility to emotional market traps."
         
-    # Υπολογισμός χρόνου σε λεπτά με 1 δεκαδικό
+    # Calculation of time in minutes with 1 decimal place
     if "start_time" in st.session_state and st.session_state.start_time:
         elapsed_time = round((time.time() - st.session_state.start_time) / 60.0, 1)
     else:
@@ -1113,11 +1149,11 @@ elif st.session_state.step == "results":
     if not st.session_state.get("result_saved", False):
         save_result(st.session_state.user_name, st.session_state.xp, elapsed_time, score, archetype)
         st.session_state.result_saved = True
-    
+        
     st.subheader(f"Dominant Archetype: **{archetype}**")
     st.info(f"**Behavioral Profile:** {desc}")
     
-    # Εμφάνιση metrics (Vulnerability + Χρόνος)
+    # Display metrics (Vulnerability + Time)
     col_m1, col_m2 = st.columns(2)
     with col_m1:
         st.metric(label="Vulnerability Score (0–8 pts)", value=f"{score} / 8")
@@ -1171,7 +1207,7 @@ elif st.session_state.step == "results":
                 "essential safety net and future plans are secured."
             )
 
-    # Βασική κατανομή ανά Pompian BIT Archetype (για νέους επενδυτές 17-20 ετών)
+    # Base asset allocation per Pompian BIT Archetype (for young investors aged 17-20)
     allocations = {
         "The Preserver": {"equities": 20, "bonds": 30, "cash": 50, "style": "Defensive Capital Preservation"},
         "The Follower": {"equities": 30, "bonds": 30, "cash": 40, "style": "Conservative-Balanced (Trend-Filtered)"},
@@ -1181,7 +1217,7 @@ elif st.session_state.step == "results":
     
     base_alloc = allocations[archetype].copy()
     
-    # Δυναμική προσαρμογή ρίσκου βάσει Vulnerability Score (High Vulnerability >= 6)
+    # Dynamic risk adjustment based on Vulnerability Score (High Vulnerability >= 6)
     risk_adjusted_note = ""
     if score >= 6:
         base_alloc["equities"] = max(10, base_alloc["equities"] - 10)
