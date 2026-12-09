@@ -564,7 +564,7 @@ elif st.session_state.step == "m2_2_quiz":
     st.header("Knowledge Checkpoint 2.2")
     st.write("**Question:** If annual inflation averages 4% while cash remains stored uninvested at 0% return, what occurs to your capital over time?")
     
-       correct = "Its purchasing power drops, meaning the exact same money buys fewer products in the future."
+    correct = "Its purchasing power drops, meaning the exact same money buys fewer products in the future."
     if "opts_m2_2" not in st.session_state:
         opts = [
             correct,
